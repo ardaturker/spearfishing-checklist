@@ -1,0 +1,304 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>The Spearfishing Checklist</title>
+<style>
+  :root {
+    --ink: #0f2438;
+    --muted: #5b7187;
+    --line: #e4eaf0;
+    --bg: #f6f8fb;
+    --card: #ffffff;
+    --yes: #15b88a;
+    --yes-d: #0e9c75;
+    --no: #5b7187;
+    --no-d: #475a6c;
+    --alert: #e23d57;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  html, body { height: 100%; }
+
+  body {
+    font-family: "Inter", "Segoe UI Variable", "Segoe UI", system-ui, -apple-system, sans-serif;
+    background: var(--bg);
+    color: var(--ink);
+    min-height: 100%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    padding: 24px;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .card {
+    width: 100%;
+    max-width: 440px;
+    background: var(--card);
+    border: 1px solid var(--line);
+    border-radius: 22px;
+    padding: 28px 28px 32px;
+    box-shadow: 0 20px 50px -24px rgba(15, 36, 56, 0.35);
+    text-align: center;
+  }
+
+  .eyebrow {
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.14em;
+    text-transform: uppercase;
+    color: var(--muted);
+    min-height: 1em;
+  }
+
+  .photo-wrap {
+    margin: 18px auto 0;
+    width: 100%;
+    aspect-ratio: 4 / 3;
+    border-radius: 16px;
+    overflow: hidden;
+    background: #eef2f6;
+  }
+  .photo-wrap img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    display: block;
+  }
+
+  .question {
+    font-size: 1.5rem;
+    font-weight: 700;
+    line-height: 1.3;
+    letter-spacing: -0.01em;
+    margin: 22px 6px 8px;
+  }
+
+  .subtext {
+    font-size: 0.95rem;
+    color: var(--muted);
+    line-height: 1.45;
+    min-height: 1.4em;
+    margin-bottom: 24px;
+  }
+
+  .buttons {
+    display: flex;
+    gap: 12px;
+  }
+
+  button {
+    flex: 1;
+    font-family: inherit;
+    font-size: 1.02rem;
+    font-weight: 600;
+    border: none;
+    border-radius: 13px;
+    padding: 15px 10px;
+    cursor: pointer;
+    color: #fff;
+    transition: transform 0.08s ease, background 0.15s ease;
+  }
+  button:hover { transform: translateY(-1px); }
+  button:active { transform: translateY(1px); }
+
+  .yes { background: var(--yes); }
+  .yes:hover { background: var(--yes-d); }
+  .no  { background: var(--no); }
+  .no:hover { background: var(--no-d); }
+  .full { width: 100%; }
+
+  .roast {
+    background: #fff2f4;
+    border: 1px solid #f6c9d1;
+    color: var(--alert);
+    border-radius: 14px;
+    padding: 18px 18px;
+    font-size: 1.12rem;
+    font-weight: 600;
+    line-height: 1.4;
+    margin: 22px 0 24px;
+  }
+  .nudge {
+    background: #eef7ff;
+    border: 1px solid #cfe6fb;
+    color: #1d6fb8;
+  }
+
+  .tally {
+    margin-top: 18px;
+    font-size: 0.78rem;
+    color: var(--muted);
+    min-height: 1em;
+  }
+
+  .fade { animation: fade 0.32s ease; }
+  @keyframes fade {
+    from { opacity: 0; transform: translateY(8px); }
+    to   { opacity: 1; transform: translateY(0); }
+  }
+</style>
+</head>
+<body>
+  <div class="card" id="card">
+    <div class="eyebrow" id="eyebrow"></div>
+    <div class="photo-wrap"><img id="photo" alt="" /></div>
+    <h1 class="question" id="question"></h1>
+    <p class="subtext" id="subtext"></p>
+    <div class="buttons" id="buttons"></div>
+    <div class="tally" id="tally"></div>
+  </div>
+
+<script>
+  const FINS_IMG = "images/fins.jpg";
+
+  // ---- The opening checklist: normal gear, with fins slipped in casually
+  //      at #3 and #6 like any other item. No jokes yet — just the list. ----
+  const intro = [
+    { img: "images/mask-snorkel.jpg", q: "Mask and snorkel?",  sub: "First things first." },
+    { img: "images/speargun.jpg",     q: "Speargun?",          sub: "Loaded in the bag." },
+    { img: FINS_IMG,                  q: "Fins?",              sub: "Yep, fins." },          // 3rd
+    { img: "images/wetsuit.jpg",      q: "Wetsuit?",           sub: "And the weight belt while you're at it." },
+    { img: "images/knife.jpg",        q: "Dive knife?",        sub: "Clipped on somewhere." },
+    { img: FINS_IMG,                  q: "And the fins?",      sub: "Just running down the list." },   // 6th
+    { img: "images/float.jpg",        q: "Float and flag?",    sub: "So the boats can see us." },
+    { img: FINS_IMG,                  q: "Fins?",              sub: "Quick one." }            // and again...
+  ];
+
+  // ---- The fins loop, in escalating tiers. The deeper in, the more annoying. ----
+  const finTiers = [
+    { // tier 0 — still acting casual, like a normal list item
+      eyebrow: "Just checking",
+      qs: ["Fins?", "Sorry — fins, right?", "The fins, yeah?", "Fins again. Got 'em?"],
+      subs: ["No reason.", "Just confirming.", "While I'm thinking of it.", "Routine check."]
+    },
+    { // tier 1 — wait, didn't we just do this?
+      eyebrow: "Again",
+      qs: ["Fins. You're sure?", "One more time — fins?", "Confirm the fins for me?", "Still got the fins?"],
+      subs: ["I think I already asked. Anyway.", "Humour me.", "Last time, promise.", "Just double-checking."]
+    },
+    { // tier 2 — openly repetitive and self-aware
+      eyebrow: "Be honest",
+      qs: ["New question (definitely not asked before): fins?", "Out of nowhere: the fins?", "Pretend this is the first time. Fins?", "Be honest. Fins. Yes or no?"],
+      subs: ["Totally unrelated to the last few times.", "Brand new question. Pinky promise.", "We've never discussed this.", "Asking purely out of curiosity."]
+    },
+    { // tier 3 — fully unhinged, never stops
+      eyebrow: "We are not done",
+      qs: ["FINS. The flappy foot things. WHERE ARE THEY.", "I will keep asking. Fins?", "We are not moving on. Fins?", "Final question (it is never the final question): fins?"],
+      subs: ["This is the only thing that matters now.", "Forever. Until I see them.", "There is no escape. Fins.", "You did this to yourself."]
+    }
+  ];
+
+  // Roasts for pressing NO
+  const noRoasts = [
+    "No fins? Bold strategy. Planning to dog-paddle after a tuna?",
+    "Without fins you're not spearfishing, you're just an angry man floating.",
+    "The fish all have fins. You do not. Do the math.",
+    "Ah yes, the classic 'I'll just kick really hard' technique. Iconic. Doomed.",
+    "No fins = you ARE the bait now. Good luck, chum.",
+    "A spearo without fins is just a guy with a stick in the ocean.",
+    "Evolution gave fish fins. The store gave YOU fins. One of you forgot.",
+    "You'll cover roughly 2 meters per hour. The fish thank you for the head start.",
+    "Bro. The whole point. You forgot the WHOLE point.",
+    "Mermaids are disappointed. Aquaman blocked you. The ocean sighed.",
+    "Enjoy watching every fish leave at 1x speed while you go 0.1x.",
+    "That's not spearfishing, that's a very wet wish."
+  ];
+
+  // Cheeky re-asks for pressing YES
+  const yesNudges = [
+    "Great. But are you SURE-sure? Like, looked-with-your-eyes sure?",
+    "Love the confidence. Now go physically touch them and come back.",
+    "Cool cool cool. Both of them though? Fins come in pairs, you know.",
+    "Excellent! ...wait, the fins, or just the idea of the fins?",
+    "Perfect. Now check again, because last time you 'had' them too.",
+    "Amazing. Were they YOUR fins, or someone else's you just spotted?",
+    "Wonderful. Are they in the car, or 'in the car' (still at home)?",
+    "Nice. Quick gut-check — left foot and right foot both covered?",
+    "Good. But your buddy still forgot his, didn't he. Yeah he did.",
+    "Trust, but verify. Go look. I'll wait. ...Back already? Suspicious."
+  ];
+
+  // ---- State ----
+  let phase = "intro";   // "intro" -> "loop"
+  let introIndex = 0;
+  let loopCount = 0;     // how many fins questions in the loop so far
+  let finCount = 0;      // total times fins have been asked (intro + loop)
+
+  const el = (id) => document.getElementById(id);
+  const eyebrow = el("eyebrow"), photo = el("photo"), question = el("question"),
+        subtext = el("subtext"), buttons = el("buttons"), tally = el("tally"),
+        card = el("card");
+
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+
+  function animate() {
+    card.classList.remove("fade");
+    void card.offsetWidth;
+    card.classList.add("fade");
+  }
+
+  function render() {
+    if (phase === "intro") {
+      const item = intro[introIndex];
+      eyebrow.textContent = `Checklist · ${introIndex + 1}`;
+      photo.src = item.img;
+      question.textContent = item.q;
+      subtext.textContent = item.sub;
+      tally.textContent = "";   // stay quiet early — keep it feeling normal
+      buttons.innerHTML = "";
+      addBtn("Got it ✓", "yes", onIntroYes);
+      addBtn("Not yet", "no", onIntroNo);
+    } else {
+      const tier = finTiers[Math.min(Math.floor(loopCount / 2), finTiers.length - 1)];
+      eyebrow.textContent = tier.eyebrow;
+      photo.src = FINS_IMG;
+      question.textContent = pick(tier.qs);
+      subtext.textContent = pick(tier.subs);
+      // The tally only shows once it's gotten ridiculous — the slow reveal.
+      tally.textContent = finCount >= 5 ? `Fins asked ${finCount}× · and we're not done` : "";
+      buttons.innerHTML = "";
+      addBtn("Yes", "yes", onFinsYes);
+      addBtn("No", "no", onFinsNo);
+    }
+    animate();
+  }
+
+  function addBtn(label, cls, handler, full) {
+    const b = document.createElement("button");
+    b.className = cls + (full ? " full" : "");
+    b.textContent = label;
+    b.onclick = handler;
+    buttons.appendChild(b);
+  }
+
+  function showMessage(text, kind) {
+    eyebrow.textContent = kind === "roast" ? "Seriously?" : "Hmm…";
+    photo.src = FINS_IMG;
+    question.innerHTML = `<div class="roast ${kind === "nudge" ? "nudge" : ""}">${text}</div>`;
+    subtext.textContent = "";
+    tally.textContent = finCount >= 5 ? `Fins asked ${finCount}× · still going` : "";
+    buttons.innerHTML = "";
+    addBtn(kind === "roast" ? "Fine, ask me again" : "Ask me yet again", "yes", () => render(), true);
+    animate();
+  }
+
+  function onIntroYes() {
+    if (intro[introIndex].img === FINS_IMG) finCount++;
+    introIndex++;
+    if (introIndex >= intro.length) phase = "loop";   // the list "ends" — but it doesn't
+    render();
+  }
+  function onIntroNo() {
+    subtext.textContent = "Go grab it, then tap “Got it”. We'll wait.";
+    animate();
+  }
+  function onFinsYes() { finCount++; loopCount++; showMessage(pick(yesNudges), "nudge"); }
+  function onFinsNo()  { finCount++; loopCount++; showMessage(pick(noRoasts), "roast"); }
+
+  render();
+</script>
+</body>
+</html>
